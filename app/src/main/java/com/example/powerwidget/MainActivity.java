@@ -1,0 +1,104 @@
+package com.example.powerwidget;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.Switch;
+import android.widget.TextView;
+
+public class MainActivity extends Activity {
+    private SharedPreferences prefs;
+    private Button svcBtn;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        prefs = getSharedPreferences(PowerService.PREFS, MODE_PRIVATE);
+        int pad = dp(16);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(pad, pad, pad, pad);
+
+        // 1. Trạng thái dịch vụ
+        svcBtn = new Button(this);
+        svcBtn.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        col.addView(svcBtn);
+
+        // 2. Công tắc nút nổi
+        Switch sw = new Switch(this);
+        sw.setText(R.string.float_switch);
+        sw.setChecked(prefs.getBoolean(PowerService.KEY_FLOAT, false));
+        sw.setPadding(0, pad, 0, pad);
+        sw.setOnCheckedChangeListener((v, on) -> {
+            if (PowerService.instance != null) PowerService.instance.setFloat(on);
+            else prefs.edit().putBoolean(PowerService.KEY_FLOAT, on).apply();
+        });
+        col.addView(sw);
+
+        // 3. Ánh xạ phím
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                this, R.array.actions, android.R.layout.simple_spinner_item);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+
+        String[] keys = {"vu", "vd"};
+        int[] keyNames = {R.string.vol_up, R.string.vol_down};
+        String[] gestures = {"s", "d", "l"};
+        int[] gestureNames = {R.string.g_single, R.string.g_double, R.string.g_long};
+
+        for (int k = 0; k < keys.length; k++) {
+            TextView head = new TextView(this);
+            head.setText(keyNames[k]);
+            head.setTypeface(null, Typeface.BOLD);
+            head.setTextSize(16);
+            head.setPadding(0, pad, 0, dp(4));
+            col.addView(head);
+
+            for (int g = 0; g < gestures.length; g++) {
+                final String pref = keys[k] + "_" + gestures[g];
+                LinearLayout row = new LinearLayout(this);
+                row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
+                TextView label = new TextView(this);
+                label.setText(gestureNames[g]);
+                row.addView(label, new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+                Spinner sp = new Spinner(this);
+                sp.setAdapter(adapter);
+                sp.setSelection(prefs.getInt(pref, Actions.NONE));
+                sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                    @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
+                        prefs.edit().putInt(pref, pos).apply();
+                    }
+                    @Override public void onNothingSelected(AdapterView<?> p) {}
+                });
+                row.addView(sp, new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1.4f));
+                col.addView(row);
+            }
+        }
+
+        ScrollView sv = new ScrollView(this);
+        sv.addView(col);
+        setContentView(sv);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        svcBtn.setText(PowerService.instance != null ? R.string.svc_on : R.string.svc_off);
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+}

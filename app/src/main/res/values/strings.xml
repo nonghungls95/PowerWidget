@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Power Widget</string>
+    <string name="service_desc">Thay thế phím cứng, tắt màn hình, menu nguồn và nút nổi.</string>
+    <string name="screen_off">Tắt màn hình</string>
+    <string name="power_menu">Menu nguồn</string>
+    <string name="float_toggle">Bật/tắt nút nổi</string>
+    <string name="svc_on">✔ Dịch vụ Trợ năng đang bật</string>
+    <string name="svc_off">✖ Nhấn để bật dịch vụ Trợ năng</string>
+    <string name="float_switch">Nút nổi (như AssistiveTouch)</string>
+    <string name="vol_up">Nút TĂNG âm lượng</string>
+    <string name="vol_down">Nút GIẢM âm lượng</string>
+    <string name="g_single">Nhấn 1 lần</string>
+    <string name="g_double">Nhấn 2 lần</string>
+    <string name="g_long">Nhấn giữ</string>
+
+    <!-- Thứ tự phải khớp với hằng số trong Actions.java -->
+    <string-array name="actions">
+        <item>— Không (giữ nguyên) —</item>
+        <item>Tắt màn hình</item>
+        <item>Menu nguồn</item>
+        <item>Home</item>
+        <item>Back</item>
+        <item>Ứng dụng gần đây</item>
+        <item>Thanh thông báo</item>
+        <item>Chụp màn hình</item>
+        <item>Bật/tắt nút nổi</item>
+        <item>Tăng âm lượng</item>
+        <item>Giảm âm lượng</item>
+        <item>Bật màn hình (đánh thức)</item>
+    </string-array>
+</resources>
