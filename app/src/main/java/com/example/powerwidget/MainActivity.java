@@ -51,8 +51,8 @@ public class MainActivity extends Activity {
                 this, R.array.actions, android.R.layout.simple_spinner_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 
-        String[] keys = {"vu", "vd"};
-        int[] keyNames = {R.string.vol_up, R.string.vol_down};
+        String[] keys = {"vu", "vd", "pw"};
+        int[] keyNames = {R.string.vol_up, R.string.vol_down, R.string.power_key};
         String[] gestures = {"s", "d", "l"};
         int[] gestureNames = {R.string.g_single, R.string.g_double, R.string.g_long};
 
@@ -63,6 +63,12 @@ public class MainActivity extends Activity {
             head.setTextSize(16);
             head.setPadding(0, pad, 0, dp(4));
             col.addView(head);
+            if (keys[k].equals("pw")) {
+                TextView note = new TextView(this);
+                note.setText(R.string.power_key_note);
+                note.setTextSize(12);
+                col.addView(note);
+            }
 
             for (int g = 0; g < gestures.length; g++) {
                 final String pref = keys[k] + "_" + gestures[g];

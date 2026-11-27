@@ -10,6 +10,8 @@
     <string name="float_switch">Nút nổi (như AssistiveTouch)</string>
     <string name="vol_up">Nút TĂNG âm lượng</string>
     <string name="vol_down">Nút GIẢM âm lượng</string>
+    <string name="power_key">Nút NGUỒN</string>
+    <string name="power_key_note">Lưu ý: nhiều máy không cho ứng dụng chặn nút nguồn, mục này có thể không có tác dụng.</string>
     <string name="g_single">Nhấn 1 lần</string>
     <string name="g_double">Nhấn 2 lần</string>
     <string name="g_long">Nhấn giữ</string>
@@ -28,5 +30,20 @@
         <item>Tăng âm lượng</item>
         <item>Giảm âm lượng</item>
         <item>Bật màn hình (đánh thức)</item>
+    </string-array>
+    <!-- Biểu tượng tương ứng cho menu nổi -->
+    <string-array name="action_icons">
+        <item>—</item>
+        <item>🔒</item>
+        <item>⏻</item>
+        <item>⌂</item>
+        <item>↩</item>
+        <item>▣</item>
+        <item>🔔</item>
+        <item>📷</item>
+        <item>✚</item>
+        <item>🔊</item>
+        <item>🔉</item>
+        <item>☀</item>
     </string-array>
 </resources>

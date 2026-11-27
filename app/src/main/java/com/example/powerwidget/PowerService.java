@@ -18,7 +18,7 @@ public class PowerService extends AccessibilityService {
 
     private SharedPreferences prefs;
     private final Handler h = new Handler(Looper.getMainLooper());
-    private KeyHandler volUp, volDown;
+    private KeyHandler volUp, volDown, power;
     FloatMenu floatMenu;
 
     @Override
@@ -27,6 +27,7 @@ public class PowerService extends AccessibilityService {
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         volUp = new KeyHandler("vu");
         volDown = new KeyHandler("vd");
+        power = new KeyHandler("pw");
         floatMenu = new FloatMenu(this);
         if (prefs.getBoolean(KEY_FLOAT, false)) floatMenu.show();
     }
@@ -48,6 +49,7 @@ public class PowerService extends AccessibilityService {
         switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_VOLUME_UP:   k = volUp;   break;
             case KeyEvent.KEYCODE_VOLUME_DOWN: k = volDown; break;
+            case KeyEvent.KEYCODE_POWER:       k = power;   break;
             default: return false;
         }
         if (!k.enabled()) return false;      // không cấu hình -> để hệ thống xử lý
