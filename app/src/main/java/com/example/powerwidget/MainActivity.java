@@ -4,10 +4,11 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -36,22 +37,6 @@ public class MainActivity extends Activity {
         svcBtn = new Button(this);
         svcBtn.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         col.addView(svcBtn);
-
-        // Android 13+: xin quyền hiển thị thông báo
-        if (android.os.Build.VERSION.SDK_INT >= 33
-                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
-            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
-
-        // Công tắc thông báo thường trực
-        Switch swN = new Switch(this);
-        swN.setText(R.string.notif_switch);
-        swN.setChecked(prefs.getBoolean(PowerService.KEY_NOTIF, true));
-        swN.setPadding(0, pad, 0, 0);
-        swN.setOnCheckedChangeListener((v, on) -> {
-            if (PowerService.instance != null) PowerService.instance.setNotif(on);
-            else prefs.edit().putBoolean(PowerService.KEY_NOTIF, on).apply();
-        });
-        col.addView(swN);
 
         // 2. Thông báo thường trực (mặc định tắt)
         Switch swN = new Switch(this);
@@ -105,7 +90,7 @@ public class MainActivity extends Activity {
             for (int g = 0; g < gestures.length; g++) {
                 final String pref = keys[k] + "_" + gestures[g];
                 LinearLayout row = new LinearLayout(this);
-                row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
 
                 TextView label = new TextView(this);
                 label.setText(gestureNames[g]);

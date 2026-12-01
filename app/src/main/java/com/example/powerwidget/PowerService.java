@@ -5,15 +5,11 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
-import android.content.pm.ServiceInfo;
-import android.os.Build;
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
 import android.media.AudioManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -26,9 +22,6 @@ public class PowerService extends AccessibilityService {
     static final String KEY_FLOAT = "float";
     static final String KEY_NOTIF = "notif";
     private static final String CHANNEL = "keep";
-    private static final int NOTIF_ID = 1;
-    static final String KEY_NOTIF = "notif";
-    private static final String CH = "keepalive";
     private static final int NOTIF_ID = 1;
     private static final long LONG_MS = 400, DOUBLE_MS = 300;
 
@@ -47,32 +40,6 @@ public class PowerService extends AccessibilityService {
         floatMenu = new FloatMenu(this);
         if (prefs.getBoolean(KEY_FLOAT, false)) floatMenu.show();
         if (prefs.getBoolean(KEY_NOTIF, false)) startKeepAlive();
-        setNotif(prefs.getBoolean(KEY_NOTIF, true));
-    }
-
-    /* ---------- Thông báo thường trực để hệ thống không giết app ---------- */
-    void setNotif(boolean on) {
-        prefs.edit().putBoolean(KEY_NOTIF, on).apply();
-        try {
-            if (!on) { stopForeground(STOP_FOREGROUND_REMOVE); return; }
-            NotificationManager nm = getSystemService(NotificationManager.class);
-            if (nm.getNotificationChannel(CH) == null) {
-                NotificationChannel c = new NotificationChannel(CH, getString(R.string.app_name),
-                        NotificationManager.IMPORTANCE_MIN);
-                c.setShowBadge(false);
-                nm.createNotificationChannel(c);
-            }
-            PendingIntent pi = PendingIntent.getActivity(this, 0,
-                    new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-            Notification n = new Notification.Builder(this, CH)
-                    .setSmallIcon(android.R.drawable.ic_lock_power_off)
-                    .setContentTitle(getString(R.string.notif_title))
-                    .setContentText(getString(R.string.notif_text))
-                    .setContentIntent(pi)
-                    .setOngoing(true)
-                    .build();
-            startForeground(NOTIF_ID, n);
-        } catch (Exception ignored) { /* một số máy không cho, bỏ qua */ }
     }
 
     @Override
@@ -199,7 +166,7 @@ public class PowerService extends AccessibilityService {
         if (on) floatMenu.show(); else floatMenu.hide();
     }
 
-    /* Gọi từ widget / activity */
+    /* Gọi từ widget / tile / activity */
     static boolean run(int action) {
         return instance != null && instance.act(action);
     }
