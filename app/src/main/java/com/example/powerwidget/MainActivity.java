@@ -3,6 +3,8 @@ package com.example.powerwidget;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -35,7 +37,37 @@ public class MainActivity extends Activity {
         svcBtn.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         col.addView(svcBtn);
 
-        // 2. Công tắc nút nổi
+        // Android 13+: xin quyền hiển thị thông báo
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+
+        // Công tắc thông báo thường trực
+        Switch swN = new Switch(this);
+        swN.setText(R.string.notif_switch);
+        swN.setChecked(prefs.getBoolean(PowerService.KEY_NOTIF, true));
+        swN.setPadding(0, pad, 0, 0);
+        swN.setOnCheckedChangeListener((v, on) -> {
+            if (PowerService.instance != null) PowerService.instance.setNotif(on);
+            else prefs.edit().putBoolean(PowerService.KEY_NOTIF, on).apply();
+        });
+        col.addView(swN);
+
+        // 2. Thông báo thường trực (mặc định tắt)
+        Switch swN = new Switch(this);
+        swN.setText(R.string.notif_switch);
+        swN.setChecked(prefs.getBoolean(PowerService.KEY_NOTIF, false));
+        swN.setPadding(0, pad, 0, 0);
+        swN.setOnCheckedChangeListener((v, on) -> {
+            if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(
+                    "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+            if (PowerService.instance != null) PowerService.instance.setNotif(on);
+            else prefs.edit().putBoolean(PowerService.KEY_NOTIF, on).apply();
+        });
+        col.addView(swN);
+
+        // 3. Công tắc nút nổi
         Switch sw = new Switch(this);
         sw.setText(R.string.float_switch);
         sw.setChecked(prefs.getBoolean(PowerService.KEY_FLOAT, false));
@@ -46,7 +78,7 @@ public class MainActivity extends Activity {
         });
         col.addView(sw);
 
-        // 3. Ánh xạ phím
+        // 4. Ánh xạ phím
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
                 this, R.array.actions, android.R.layout.simple_spinner_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);

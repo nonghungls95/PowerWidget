@@ -7,6 +7,12 @@
     <string name="float_toggle">Bật/tắt nút nổi</string>
     <string name="svc_on">✔ Dịch vụ Trợ năng đang bật</string>
     <string name="svc_off">✖ Nhấn để bật dịch vụ Trợ năng</string>
+    <string name="notif_switch">Thông báo thường trực (giúp dịch vụ không bị tắt)</string>
+    <string name="notif_title">Power Widget đang chạy</string>
+    <string name="notif_text">Giữ dịch vụ thay thế phím hoạt động. Có thể tắt trong cài đặt app.</string>
+    <string name="notif_switch">Thông báo thường trực (giữ dịch vụ không bị tắt)</string>
+    <string name="notif_channel">Giữ dịch vụ</string>
+    <string name="notif_text">Power Widget đang chạy</string>
     <string name="float_switch">Nút nổi (như AssistiveTouch)</string>
     <string name="vol_up">Nút TĂNG âm lượng</string>
     <string name="vol_down">Nút GIẢM âm lượng</string>

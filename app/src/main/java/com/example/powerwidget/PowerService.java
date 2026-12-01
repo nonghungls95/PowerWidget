@@ -1,6 +1,16 @@
 package com.example.powerwidget;
 
 import android.accessibilityservice.AccessibilityService;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.pm.ServiceInfo;
+import android.os.Build;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
@@ -14,6 +24,12 @@ public class PowerService extends AccessibilityService {
     static PowerService instance;
     static final String PREFS = "cfg";
     static final String KEY_FLOAT = "float";
+    static final String KEY_NOTIF = "notif";
+    private static final String CHANNEL = "keep";
+    private static final int NOTIF_ID = 1;
+    static final String KEY_NOTIF = "notif";
+    private static final String CH = "keepalive";
+    private static final int NOTIF_ID = 1;
     private static final long LONG_MS = 400, DOUBLE_MS = 300;
 
     private SharedPreferences prefs;
@@ -30,6 +46,33 @@ public class PowerService extends AccessibilityService {
         power = new KeyHandler("pw");
         floatMenu = new FloatMenu(this);
         if (prefs.getBoolean(KEY_FLOAT, false)) floatMenu.show();
+        if (prefs.getBoolean(KEY_NOTIF, false)) startKeepAlive();
+        setNotif(prefs.getBoolean(KEY_NOTIF, true));
+    }
+
+    /* ---------- Thông báo thường trực để hệ thống không giết app ---------- */
+    void setNotif(boolean on) {
+        prefs.edit().putBoolean(KEY_NOTIF, on).apply();
+        try {
+            if (!on) { stopForeground(STOP_FOREGROUND_REMOVE); return; }
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm.getNotificationChannel(CH) == null) {
+                NotificationChannel c = new NotificationChannel(CH, getString(R.string.app_name),
+                        NotificationManager.IMPORTANCE_MIN);
+                c.setShowBadge(false);
+                nm.createNotificationChannel(c);
+            }
+            PendingIntent pi = PendingIntent.getActivity(this, 0,
+                    new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+            Notification n = new Notification.Builder(this, CH)
+                    .setSmallIcon(android.R.drawable.ic_lock_power_off)
+                    .setContentTitle(getString(R.string.notif_title))
+                    .setContentText(getString(R.string.notif_text))
+                    .setContentIntent(pi)
+                    .setOngoing(true)
+                    .build();
+            startForeground(NOTIF_ID, n);
+        } catch (Exception ignored) { /* một số máy không cho, bỏ qua */ }
     }
 
     @Override
@@ -116,6 +159,39 @@ public class PowerService extends AccessibilityService {
             }
             default: return false;
         }
+    }
+
+    /* ---------- Thông báo thường trực ---------- */
+    void setNotif(boolean on) {
+        prefs.edit().putBoolean(KEY_NOTIF, on).apply();
+        if (on) startKeepAlive(); else stopKeepAlive();
+    }
+
+    private void startKeepAlive() {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        NotificationChannel ch = new NotificationChannel(CHANNEL,
+                getString(R.string.notif_channel), NotificationManager.IMPORTANCE_MIN);
+        ch.setShowBadge(false);
+        nm.createNotificationChannel(ch);
+
+        PendingIntent pi = PendingIntent.getActivity(this, 0,
+                new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new Notification.Builder(this, CHANNEL)
+                .setSmallIcon(android.R.drawable.ic_lock_power_off)
+                .setContentTitle(getString(R.string.notif_text))
+                .setContentIntent(pi)
+                .setOngoing(true)
+                .build();
+        try {
+            if (Build.VERSION.SDK_INT >= 34)
+                startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            else
+                startForeground(NOTIF_ID, n);
+        } catch (Exception ignored) {}
+    }
+
+    private void stopKeepAlive() {
+        stopForeground(STOP_FOREGROUND_REMOVE);
     }
 
     void setFloat(boolean on) {
